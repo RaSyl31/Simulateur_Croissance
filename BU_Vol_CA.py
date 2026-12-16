@@ -1178,6 +1178,34 @@ def fmt_signed(val):
         return "-"
     return f"{val:+,.0f}".replace(",", " ")
 
+
+def ajouter_etiquettes_totaux(fig, df_plot, x_col, y_col, is_currency=False):
+    df_tot = df_plot.groupby(x_col, as_index=False)[y_col].sum()
+    if df_tot.empty:
+        return fig
+    max_y = df_tot[y_col].max()
+    if is_currency:
+        text_vals = [
+            f"{v / 1e9:,.1f} Md".replace(",", " ") if v >= 1e9 else f"{v / 1e6:,.0f} M".replace(",", " ")
+            for v in df_tot[y_col]
+        ]
+    else:
+        text_vals = [f"{v:,.0f}".replace(",", " ") for v in df_tot[y_col]]
+    fig.add_scatter(
+        x=df_tot[x_col],
+        y=df_tot[y_col],
+        text=text_vals,
+        mode="text",
+        textposition="top center",
+        textfont=dict(color="#BEF264", size=11, family="Plus Jakarta Sans, Segoe UI, sans-serif"),
+        cliponaxis=False,
+        showlegend=False,
+        hoverinfo="skip",
+    )
+    if max_y > 0:
+        fig.update_yaxes(range=[0, max_y * 1.15])
+    return fig
+
 def styler_graphe(fig, titre, yaxis_titre, legend_titre="Segment"):
     fig.update_layout(
         template="plotly_dark",
@@ -1569,7 +1597,9 @@ with onglet_vol:
                 color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS},
             )
             fig_v2.update_traces(hovertemplate="Volume : %{y:,.0f} hl<br>Mix : %{customdata[0]:.1f}%<extra>%{fullData.name}</extra>")
-            st.plotly_chart(styler_graphe(fig_v2, "2. Graphe Empilé des Volumes par Segment", "Volume (hl)"), use_container_width=True)
+            fig_v2 = styler_graphe(fig_v2, "2. Graphe Empilé des Volumes par Segment", "Volume (hl)")
+            fig_v2 = ajouter_etiquettes_totaux(fig_v2, df_vol_seg, "Année", "Volume")
+            st.plotly_chart(fig_v2, use_container_width=True)
 
         col_v3, col_v4 = st.columns(2)
         with col_v3:
@@ -1764,7 +1794,9 @@ with onglet_ca:
                 color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS},
             )
             fig_c2.update_traces(hovertemplate="CA : %{y:,.0f} Ar<br>Mix : %{customdata[0]:.1f}%<extra>%{fullData.name}</extra>")
-            st.plotly_chart(styler_graphe(fig_c2, "2. Répartition Empilée du CA par Segment (Ar)", "CA (Ar)"), use_container_width=True)
+            fig_c2 = styler_graphe(fig_c2, "2. Répartition Empilée du CA par Segment (Ar)", "CA (Ar)")
+            fig_c2 = ajouter_etiquettes_totaux(fig_c2, df_ca_seg, "Année", "CA", is_currency=True)
+            st.plotly_chart(fig_c2, use_container_width=True)
 
         fig_c3 = px.bar(
             df_ca_seg, x="Année", y="Part_Pct", color="Segment", barmode="stack",
@@ -1823,7 +1855,9 @@ with onglet_agences:
             color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS, "Agence": AGENCES},
         )
         fig_ag.update_traces(hovertemplate="Volume : %{y:,.0f} hl<br>Mix : %{customdata[0]:.1f}%<extra>%{fullData.name}</extra>")
-        st.plotly_chart(styler_graphe(fig_ag, f"Répartition des Volumes par Agence ({annee_agence})", "Volume (hl)"), use_container_width=True)
+        fig_ag = styler_graphe(fig_ag, f"Répartition des Volumes par Agence ({annee_agence})", "Volume (hl)")
+        fig_ag = ajouter_etiquettes_totaux(fig_ag, df_ag_plot, "Agence", "Volume")
+        st.plotly_chart(fig_ag, use_container_width=True)
 
         agences_a_afficher = [agence_filtre] if agence_filtre != "Toutes les agences" else AGENCES
         st.markdown(generer_html_agences_par_mois(df_ag_vol, agences_a_afficher), unsafe_allow_html=True)
@@ -1939,7 +1973,9 @@ with onglet_dispatch:
                     color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS},
                 )
                 fig_stack.update_traces(hovertemplate="Volume : %{y:,.0f} hl<br>Mix : %{customdata[0]:.1f}%<extra>%{fullData.name}</extra>")
-                st.plotly_chart(styler_graphe(fig_stack, f"Dispatch Budget Complet ({annee_dispatch}) — Empilé par Segment", "Volume (hl)"), use_container_width=True)
+                fig_stack = styler_graphe(fig_stack, f"Dispatch Budget Complet ({annee_dispatch}) — Empilé par Segment", "Volume (hl)")
+                fig_stack = ajouter_etiquettes_totaux(fig_stack, df_ms_plot, "Mois", "Budget")
+                st.plotly_chart(fig_stack, use_container_width=True)
             else:
                 df_b_c = df_ms[["Mois", "Segment", "Budget"]].copy()
                 df_b_c["Type_Barre"] = "Budget"
@@ -1960,7 +1996,26 @@ with onglet_dispatch:
                     category_orders={"Segment": ORDRE_SEGMENTS, "Mois": mois_cibles, "Type_Barre": ["Budget", "Réalisé"]},
                 )
                 fig_stack2.update_traces(hovertemplate="Volume : %{y:,.0f} hl<br>Mix : %{customdata[0]:.1f}%<extra>%{fullData.name}</extra>")
-                st.plotly_chart(styler_graphe(fig_stack2, f"Comparaison Budget ({annee_dispatch}) vs Réalisé — Empilé par Segment", "Volume (hl)"), use_container_width=True)
+                fig_stack2 = styler_graphe(fig_stack2, f"Comparaison Budget ({annee_dispatch}) vs Réalisé — Empilé par Segment", "Volume (hl)")
+                df_tot_f2 = df_plot_2.groupby(["Mois", "Type_Barre"], as_index=False)["Volume"].sum()
+                max_f2 = df_tot_f2["Volume"].max() if not df_tot_f2.empty else 0
+                for idx_m, m_val in enumerate(mois_cibles):
+                    xref = "x" if idx_m == 0 else f"x{idx_m + 1}"
+                    yref = "y" if idx_m == 0 else f"y{idx_m + 1}"
+                    for _, r_t in df_tot_f2[df_tot_f2["Mois"] == m_val].iterrows():
+                        fig_stack2.add_annotation(
+                            x=r_t["Type_Barre"],
+                            y=r_t["Volume"],
+                            text=f"{r_t['Volume']:,.0f}".replace(",", " "),
+                            showarrow=False,
+                            yshift=10,
+                            font=dict(color="#BEF264", size=10, family="Plus Jakarta Sans, Segoe UI, sans-serif"),
+                            xref=xref,
+                            yref=yref,
+                        )
+                if max_f2 > 0:
+                    fig_stack2.update_yaxes(range=[0, max_f2 * 1.15])
+                st.plotly_chart(fig_stack2, use_container_width=True)
 
             df_sum_m = df_ms.groupby("Mois", as_index=False)[["Budget", "Réalisé", "Écart (hl)"]].sum()
             df_sum_m["% Réalisé"] = np.where(df_sum_m["Budget"] > 0, (df_sum_m["Réalisé"] / df_sum_m["Budget"]) * 100.0, 0.0)
@@ -2016,7 +2071,9 @@ with onglet_dispatch:
                 color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS},
             )
             fig_disp_mois.update_traces(hovertemplate="Volume : %{y:,.0f} hl<br>Mix : %{customdata[0]:.1f}%<extra>%{fullData.name}</extra>")
-            st.plotly_chart(styler_graphe(fig_disp_mois, f"Évolution Mensuelle du Dispatch ({annee_dispatch})", "Volume (hl)"), use_container_width=True)
+            fig_disp_mois = styler_graphe(fig_disp_mois, f"Évolution Mensuelle du Dispatch ({annee_dispatch})", "Volume (hl)")
+            fig_disp_mois = ajouter_etiquettes_totaux(fig_disp_mois, df_disp_mois, "Mois", "Volume_Dispatch")
+            st.plotly_chart(fig_disp_mois, use_container_width=True)
 
         df_pivot = df_disp_annee.groupby(["Agence", "Mois"])["Volume_Dispatch"].sum().reset_index()
         agences_index = [filtre_agence_disp] if filtre_agence_disp != "Toutes les agences" else AGENCES
