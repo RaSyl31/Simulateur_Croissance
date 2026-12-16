@@ -106,7 +106,7 @@ st.markdown(
             font-weight: 600 !important;
         }
 
-        /* Expanders (éviter texte blanc sur fond blanc) */
+        /* Expanders */
         [data-testid="stExpander"] {
             background-color: #072425 !important;
             border: 1px solid var(--border-subtle) !important;
@@ -190,7 +190,6 @@ st.markdown(
             border: 1px solid #092927 !important;
         }
 
-        /* Fichier uploadé affiché sous la dropzone */
         [data-testid="stFileUploaderFile"],
         [data-testid="stFileUploaderFile"] * {
             color: #FFFFFF !important;
@@ -390,13 +389,17 @@ st.markdown(
             border-color: var(--border-accent) !important;
         }
 
+        /* =====================================================
+           STYLE TABLEAUX UNIFORMISÉ (style sop-table / dernière image)
+           ===================================================== */
         .sop-table-wrap {
-            max-height: 460px;
+            max-height: 520px;
             overflow: auto;
             border: 1.5px solid #39FF14;
             border-radius: 12px;
             background-color: #082425;
             margin-bottom: 1rem;
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, sans-serif;
         }
 
         table.sop-grid-table {
@@ -404,7 +407,7 @@ st.markdown(
             border-collapse: collapse;
             background-color: #082425;
             color: #FFFFFF;
-            font-size: 0.85rem;
+            font-size: 13px;
         }
 
         table.sop-grid-table thead th {
@@ -414,19 +417,24 @@ st.markdown(
             background-color: #020C0D !important;
             color: #FFFFFF !important;
             font-weight: 700 !important;
-            text-align: left;
-            padding: 0.65rem 0.75rem;
+            text-align: center;
+            padding: 8px 10px;
             border: 1px solid #39FF14 !important;
             border-bottom: 2px solid #39FF14 !important;
             white-space: nowrap;
         }
 
+        table.sop-grid-table thead th.left {
+            text-align: left;
+        }
+
         table.sop-grid-table tbody td {
             background-color: #082425 !important;
             color: #FFFFFF !important;
-            padding: 0.52rem 0.75rem;
+            padding: 6px 10px;
             border: 1px solid #39FF14 !important;
             white-space: nowrap;
+            text-align: left;
         }
 
         table.sop-grid-table tbody td.num {
@@ -434,13 +442,36 @@ st.markdown(
             font-variant-numeric: tabular-nums;
         }
 
-        table.sop-grid-table tbody tr:nth-child(even) td {
-            background-color: #0C2E30 !important;
-            color: #FFFFFF !important;
+        table.sop-grid-table tbody td.col-total-annuel {
+            background-color: #0E2F2C !important;
+            color: #6EE7B7 !important;
+            font-weight: 700 !important;
+        }
+
+        table.sop-grid-table tbody td.ecart-neg {
+            color: #FB7185 !important;
+            font-weight: 700 !important;
+        }
+
+        table.sop-grid-table tbody td.ecart-pos {
+            color: #6EE7B7 !important;
+            font-weight: 700 !important;
         }
 
         table.sop-grid-table tbody tr:hover td {
             background-color: #133F42 !important;
+        }
+
+        table.sop-grid-table tbody tr.row-total td {
+            background-color: #0C2E30 !important;
+            color: #BEF264 !important;
+            font-weight: 700 !important;
+            font-size: 13.5px;
+        }
+
+        table.sop-grid-table tbody tr.row-total td.col-total-annuel {
+            background-color: #123A34 !important;
+            color: #BEF264 !important;
         }
 
         [data-testid="stDataFrame"],
@@ -457,7 +488,7 @@ st.markdown(
             border-color: var(--border-subtle) !important;
         }
 
-        /* Boutons secondaires (éviter texte blanc sur fond blanc) */
+        /* Boutons secondaires */
         .stButton > button:not([kind="primary"]),
         [data-testid="baseButton-secondary"] {
             background-color: #0E3A36 !important;
@@ -1142,6 +1173,11 @@ def fmt_val(val):
         return "-"
     return f"{val:,.0f}".replace(",", " ")
 
+def fmt_signed(val):
+    if pd.isna(val):
+        return "-"
+    return f"{val:+,.0f}".replace(",", " ")
+
 def styler_graphe(fig, titre, yaxis_titre, legend_titre="Segment"):
     fig.update_layout(
         template="plotly_dark",
@@ -1161,20 +1197,58 @@ def styler_graphe(fig, titre, yaxis_titre, legend_titre="Segment"):
     fig.update_annotations(font=dict(color="#FFFFFF", size=12))
     return fig
 
-def styler_ecart_negatif(val):
-    if pd.notna(val) and float(val) < 0:
-        return "background-color: #082425; color: #FB7185; font-weight: bold;"
-    if pd.notna(val) and float(val) > 0:
-        return "background-color: #082425; color: #6EE7B7; font-weight: 600;"
-    return "background-color: #082425; color: #FFFFFF;"
+def generer_html_tableau_grille(df_source, num_cols=None, pct_cols=None, signed_cols=None, total_row_col=None, total_row_val=None, highlight_total_col=None, index_name=None):
+    """Génère un tableau HTML avec exactement le même style sombre/néon que les tableaux sop-table."""
+    num_cols = set(num_cols or [])
+    pct_cols = set(pct_cols or [])
+    signed_cols = set(signed_cols or [])
 
-def styler_tableau_sombre(df_source, col_total_label=None, col_id=None):
-    def highlight_df(row):
-        is_total = col_id is not None and col_total_label is not None and row[col_id] == col_total_label
-        if is_total:
-            return ["background-color: #0C2E30; color: #BEF264; font-weight: bold;"] * len(row)
-        return ["background-color: #082425; color: #FFFFFF;"] * len(row)
-    return df_source.style.apply(highlight_df, axis=1)
+    df_disp = df_source.copy()
+    if index_name is not None:
+        df_disp = df_disp.reset_index().rename(columns={"index": index_name})
+        if df_disp.columns[0] != index_name:
+            df_disp = df_disp.rename(columns={df_disp.columns[0]: index_name})
+
+    cols = list(df_disp.columns)
+    html = ['<div class="sop-table-wrap"><table class="sop-grid-table"><thead><tr>']
+    for col in cols:
+        th_cls = ' class="left"' if col not in num_cols and col not in pct_cols and col not in signed_cols else ""
+        html.append(f"<th{th_cls}>{col}</th>")
+    html.append("</tr></thead><tbody>")
+
+    for _, row in df_disp.iterrows():
+        is_total = (total_row_col is not None and total_row_val is not None and row[total_row_col] == total_row_val)
+        tr_cls = ' class="row-total"' if is_total else ""
+        html.append(f"<tr{tr_cls}>")
+        for col in cols:
+            val = row[col]
+            classes = []
+            if col in num_cols or col in pct_cols or col in signed_cols:
+                classes.append("num")
+            if highlight_total_col and col == highlight_total_col:
+                classes.append("col-total-annuel")
+
+            if col in pct_cols:
+                txt = f"{float(val):.1f}%" if pd.notna(val) else "-"
+            elif col in signed_cols:
+                v_f = float(val) if pd.notna(val) else 0.0
+                txt = fmt_signed(v_f)
+                if not is_total:
+                    if v_f < 0:
+                        classes.append("ecart-neg")
+                    elif v_f > 0:
+                        classes.append("ecart-pos")
+            elif col in num_cols:
+                txt = fmt_val(val)
+            else:
+                txt = "" if pd.isna(val) else str(val)
+
+            cls_attr = f' class="{" ".join(classes)}"' if classes else ""
+            html.append(f"<td{cls_attr}>{txt}</td>")
+        html.append("</tr>")
+
+    html.append("</tbody></table></div>")
+    return "".join(html)
 
 def generer_html_fusionne(df_source, cols_annees, segments_cibles, afficher_evo=False):
     df_sub = df_source[df_source["Segment"].isin(segments_cibles)]
@@ -1267,7 +1341,7 @@ def generer_html_agences_par_mois(df_source, agences_cibles):
     html.append("</div>")
     return "".join(html)
 
-def styler_pivot_dispatch(df_wide):
+def preparer_pivot_dispatch(df_wide):
     df_res = df_wide.copy()
     mois_cols = [c for c in MOIS if c in df_res.columns]
     total_mois = df_res[mois_cols].sum(axis=0)
@@ -1275,21 +1349,7 @@ def styler_pivot_dispatch(df_wide):
     if "Total Annuel" in df_res.columns:
         total_row["Total Annuel"] = total_mois.sum()
     df_res.loc["Total par mois"] = total_row
-
-    def highlight_rows(row):
-        if row.name == "Total par mois":
-            styles = ["background-color: #0C2E30; font-weight: bold; color: #BEF264; border-top: 2px solid #39FF14;"] * len(row)
-            if "Total Annuel" in row.index:
-                idx_tot = list(row.index).index("Total Annuel")
-                styles[idx_tot] = "background-color: #123A34; font-weight: bold; color: #BEF264; border-top: 2px solid #39FF14;"
-            return styles
-        styles = ["background-color: #082425; color: #FFFFFF;"] * len(row)
-        if "Total Annuel" in row.index:
-            idx_tot = list(row.index).index("Total Annuel")
-            styles[idx_tot] = "background-color: #0E2F2C; font-weight: 600; color: #6EE7B7;"
-        return styles
-
-    return df_res.style.format("{:,.0f}").apply(highlight_rows, axis=1)
+    return df_res
 
 # =====================================================
 # NAVIGATION PRINCIPALE
@@ -1496,30 +1556,38 @@ with onglet_vol:
         with col_v1:
             fig_v1 = px.line(
                 df_vol_seg, x="Année", y="Volume", color="Segment", markers=True,
+                custom_data=["Mix_Pct"],
                 color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS},
             )
+            fig_v1.update_traces(hovertemplate="Volume : %{y:,.0f} hl<br>Mix : %{customdata[0]:.1f}%<extra>%{fullData.name}</extra>")
             st.plotly_chart(styler_graphe(fig_v1, "1. Évolution des Volumes par Segment", "Volume (hl)"), use_container_width=True)
 
         with col_v2:
             fig_v2 = px.bar(
                 df_vol_seg, x="Année", y="Volume", color="Segment", barmode="stack",
+                custom_data=["Mix_Pct"],
                 color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS},
             )
+            fig_v2.update_traces(hovertemplate="Volume : %{y:,.0f} hl<br>Mix : %{customdata[0]:.1f}%<extra>%{fullData.name}</extra>")
             st.plotly_chart(styler_graphe(fig_v2, "2. Graphe Empilé des Volumes par Segment", "Volume (hl)"), use_container_width=True)
 
         col_v3, col_v4 = st.columns(2)
         with col_v3:
             fig_v3 = px.line(
                 df_vol_seg, x="Année", y="Mix_Pct", color="Segment", markers=True,
+                custom_data=["Volume"],
                 color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS},
             )
+            fig_v3.update_traces(hovertemplate="Mix : %{y:.1f}%<br>Volume : %{customdata[0]:,.0f} hl<extra>%{fullData.name}</extra>")
             st.plotly_chart(styler_graphe(fig_v3, "3. Évolution du Mix Volume (%) par Segment", "Mix (%)"), use_container_width=True)
 
         with col_v4:
             fig_v4 = px.bar(
                 df_vol_seg, x="Année", y="Mix_Pct", color="Segment", barmode="stack",
+                custom_data=["Volume"],
                 color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS},
             )
+            fig_v4.update_traces(hovertemplate="Mix : %{y:.1f}%<br>Volume : %{customdata[0]:,.0f} hl<extra>%{fullData.name}</extra>")
             st.plotly_chart(styler_graphe(fig_v4, "4. Graphe Empilé du Mix Volume (%)", "Part du volume (%)"), use_container_width=True)
 
         st.divider()
@@ -1683,21 +1751,27 @@ with onglet_ca:
         with col_c1:
             fig_c1 = px.line(
                 df_ca_seg, x="Année", y="CA", color="Segment", markers=True,
+                custom_data=["Part_Pct"],
                 color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS},
             )
+            fig_c1.update_traces(hovertemplate="CA : %{y:,.0f} Ar<br>Mix : %{customdata[0]:.1f}%<extra>%{fullData.name}</extra>")
             st.plotly_chart(styler_graphe(fig_c1, "1. Évolution du CA par Segment (Ar)", "CA (Ar)"), use_container_width=True)
 
         with col_c2:
             fig_c2 = px.bar(
                 df_ca_seg, x="Année", y="CA", color="Segment", barmode="stack",
+                custom_data=["Part_Pct"],
                 color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS},
             )
+            fig_c2.update_traces(hovertemplate="CA : %{y:,.0f} Ar<br>Mix : %{customdata[0]:.1f}%<extra>%{fullData.name}</extra>")
             st.plotly_chart(styler_graphe(fig_c2, "2. Répartition Empilée du CA par Segment (Ar)", "CA (Ar)"), use_container_width=True)
 
         fig_c3 = px.bar(
             df_ca_seg, x="Année", y="Part_Pct", color="Segment", barmode="stack",
+            custom_data=["CA"],
             color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS},
         )
+        fig_c3.update_traces(hovertemplate="Mix : %{y:.1f}%<br>CA : %{customdata[0]:,.0f} Ar<extra>%{fullData.name}</extra>")
         st.plotly_chart(styler_graphe(fig_c3, "3. Part du CA en (%) par Segment (2026–2031)", "Part du CA (%)"), use_container_width=True)
 
         st.divider()
@@ -1738,11 +1812,17 @@ with onglet_agences:
     if df_ag_vol.empty:
         st.warning("Aucune donnée pour ces filtres.")
     else:
+        df_ag_plot = df_ag_vol.groupby(["Agence", "Segment"], as_index=False)["Volume"].sum()
+        tot_ag_vol = df_ag_plot.groupby("Agence")["Volume"].transform("sum")
+        df_ag_plot["Mix_Pct"] = np.where(tot_ag_vol > 0, (df_ag_plot["Volume"] / tot_ag_vol) * 100.0, 0.0)
+
         fig_ag = px.bar(
-            df_ag_vol.groupby(["Agence", "Segment"], as_index=False)["Volume"].sum(),
+            df_ag_plot,
             x="Agence", y="Volume", color="Segment", barmode="stack",
+            custom_data=["Mix_Pct"],
             color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS, "Agence": AGENCES},
         )
+        fig_ag.update_traces(hovertemplate="Volume : %{y:,.0f} hl<br>Mix : %{customdata[0]:.1f}%<extra>%{fullData.name}</extra>")
         st.plotly_chart(styler_graphe(fig_ag, f"Répartition des Volumes par Agence ({annee_agence})", "Volume (hl)"), use_container_width=True)
 
         agences_a_afficher = [agence_filtre] if agence_filtre != "Toutes les agences" else AGENCES
@@ -1848,11 +1928,17 @@ with onglet_dispatch:
             df_ms["Écart (hl)"] = df_ms["Réalisé"] - df_ms["Budget"]
 
             if mode_vue_comp.startswith("Dispatch Budget Complet"):
+                df_ms_plot = df_ms.sort_values(["Mois", "Segment"]).copy()
+                tot_b_mois = df_ms_plot.groupby("Mois")["Budget"].transform("sum")
+                df_ms_plot["Mix_Pct"] = np.where(tot_b_mois > 0, (df_ms_plot["Budget"] / tot_b_mois) * 100.0, 0.0)
+
                 fig_stack = px.bar(
-                    df_ms.sort_values(["Mois", "Segment"]),
+                    df_ms_plot,
                     x="Mois", y="Budget", color="Segment", barmode="stack",
+                    custom_data=["Mix_Pct"],
                     color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS},
                 )
+                fig_stack.update_traces(hovertemplate="Volume : %{y:,.0f} hl<br>Mix : %{customdata[0]:.1f}%<extra>%{fullData.name}</extra>")
                 st.plotly_chart(styler_graphe(fig_stack, f"Dispatch Budget Complet ({annee_dispatch}) — Empilé par Segment", "Volume (hl)"), use_container_width=True)
             else:
                 df_b_c = df_ms[["Mois", "Segment", "Budget"]].copy()
@@ -1864,11 +1950,16 @@ with onglet_dispatch:
                 df_r_c = df_r_c.rename(columns={"Réalisé": "Volume"})
 
                 df_plot_2 = pd.concat([df_b_c, df_r_c], ignore_index=True)
+                tot_plot_2 = df_plot_2.groupby(["Mois", "Type_Barre"])["Volume"].transform("sum")
+                df_plot_2["Mix_Pct"] = np.where(tot_plot_2 > 0, (df_plot_2["Volume"] / tot_plot_2) * 100.0, 0.0)
+
                 fig_stack2 = px.bar(
                     df_plot_2, x="Type_Barre", y="Volume", color="Segment", facet_col="Mois", barmode="stack",
+                    custom_data=["Mix_Pct"],
                     color_discrete_map=COULEURS_SEGMENTS,
                     category_orders={"Segment": ORDRE_SEGMENTS, "Mois": mois_cibles, "Type_Barre": ["Budget", "Réalisé"]},
                 )
+                fig_stack2.update_traces(hovertemplate="Volume : %{y:,.0f} hl<br>Mix : %{customdata[0]:.1f}%<extra>%{fullData.name}</extra>")
                 st.plotly_chart(styler_graphe(fig_stack2, f"Comparaison Budget ({annee_dispatch}) vs Réalisé — Empilé par Segment", "Volume (hl)"), use_container_width=True)
 
             df_sum_m = df_ms.groupby("Mois", as_index=False)[["Budget", "Réalisé", "Écart (hl)"]].sum()
@@ -1892,37 +1983,39 @@ with onglet_dispatch:
                 "Écart (hl)": tot_eca,
                 "% Réalisé": tot_pct_r,
             }
-            st.dataframe(
-                styler_tableau_sombre(df_sum_show, col_total_label="TOTAL", col_id="Mois")
-                .format({
-                    "Budget": "{:,.0f}",
-                    "Réalisé": "{:,.0f}",
-                    "Écart (hl)": "{:+,.0f}",
-                    "% Réalisé": "{:.1f}%",
-                })
-                .map(styler_ecart_negatif, subset=["Écart (hl)"]),
-                use_container_width=True,
-                hide_index=True,
+            st.markdown(
+                generer_html_tableau_grille(
+                    df_sum_show,
+                    num_cols=["Budget", "Réalisé"],
+                    signed_cols=["Écart (hl)"],
+                    pct_cols=["% Réalisé"],
+                    total_row_col="Mois",
+                    total_row_val="TOTAL",
+                ),
+                unsafe_allow_html=True,
             )
 
             with st.expander("📋 Détail par Mois et par Segment (Budget, Réalisé, Écart)", expanded=False):
-                st.dataframe(
-                    styler_tableau_sombre(df_ms[["Mois", "Segment", "Budget", "Réalisé", "Écart (hl)"]])
-                    .format({
-                        "Budget": "{:,.0f}",
-                        "Réalisé": "{:,.0f}",
-                        "Écart (hl)": "{:+,.0f}",
-                    })
-                    .map(styler_ecart_negatif, subset=["Écart (hl)"]),
-                    use_container_width=True,
-                    hide_index=True,
+                st.markdown(
+                    generer_html_tableau_grille(
+                        df_ms[["Mois", "Segment", "Budget", "Réalisé", "Écart (hl)"]],
+                        num_cols=["Budget", "Réalisé"],
+                        signed_cols=["Écart (hl)"],
+                    ),
+                    unsafe_allow_html=True,
                 )
         else:
+            df_disp_mois = df_disp_annee.groupby(["Mois", "Segment"], as_index=False)["Volume_Dispatch"].sum().sort_values("Mois")
+            tot_disp_mois = df_disp_mois.groupby("Mois")["Volume_Dispatch"].transform("sum")
+            df_disp_mois["Mix_Pct"] = np.where(tot_disp_mois > 0, (df_disp_mois["Volume_Dispatch"] / tot_disp_mois) * 100.0, 0.0)
+
             fig_disp_mois = px.bar(
-                df_disp_annee.groupby(["Mois", "Segment"], as_index=False)["Volume_Dispatch"].sum().sort_values("Mois"),
+                df_disp_mois,
                 x="Mois", y="Volume_Dispatch", color="Segment", barmode="stack",
+                custom_data=["Mix_Pct"],
                 color_discrete_map=COULEURS_SEGMENTS, category_orders={"Segment": ORDRE_SEGMENTS},
             )
+            fig_disp_mois.update_traces(hovertemplate="Volume : %{y:,.0f} hl<br>Mix : %{customdata[0]:.1f}%<extra>%{fullData.name}</extra>")
             st.plotly_chart(styler_graphe(fig_disp_mois, f"Évolution Mensuelle du Dispatch ({annee_dispatch})", "Volume (hl)"), use_container_width=True)
 
         df_pivot = df_disp_annee.groupby(["Agence", "Mois"])["Volume_Dispatch"].sum().reset_index()
@@ -1933,9 +2026,20 @@ with onglet_dispatch:
             .fillna(0.0)
         )
         df_pivot_wide["Total Annuel"] = df_pivot_wide.sum(axis=1)
+        df_pivot_show = preparer_pivot_dispatch(df_pivot_wide)
 
         st.markdown(f"#### 📊 Volume dispatché par Agence et par Mois pour {annee_dispatch}")
-        st.dataframe(styler_pivot_dispatch(df_pivot_wide), use_container_width=True)
+        st.markdown(
+            generer_html_tableau_grille(
+                df_pivot_show,
+                num_cols=MOIS + ["Total Annuel"],
+                total_row_col="Agence",
+                total_row_val="Total par mois",
+                highlight_total_col="Total Annuel",
+                index_name="Agence",
+            ),
+            unsafe_allow_html=True,
+        )
 
         st.markdown("---")
         st.subheader("📥 Téléchargement Global (Toutes années 2027–2031 + Synthèse Mensuelle)")
