@@ -11,19 +11,21 @@ import streamlit as st
 # =====================================================
 st.set_page_config(page_title="Simulateur S&OP & CA", page_icon="📈", layout="wide")
 
-# --- Textes de l'en-tête (modifiables ici) ---
 BADGE_HERO = "OUTIL DE SIMULATION BY PERF_CO"
 TITRE_HERO = "SIMULATEUR CROISSANCE (VOLUME ET CA)"
-# Si vous préférez l'ancien titre, remplacez par : "PREVISION DES VENTES"
 SOUS_TITRE_HERO = "Evolution volume et CA pour 5 ans (2027 - 2031)"
 
 # --- Chargement du logo STAR.png ---
-LOGO_HTML = '<span style="font-size:2rem;">📈</span>'
+LOGO_HTML = '<span style="font-size:2.8rem;">📈</span>'
 for _logo_path in ["STAR.png", "star.png", "logo.png"]:
     if os.path.exists(_logo_path):
         with open(_logo_path, "rb") as _f:
             _b64 = base64.b64encode(_f.read()).decode()
-        LOGO_HTML = f'<img src="data:image/png;base64,{_b64}" style="max-height:90px;max-width:190px;object-fit:contain;" alt="STAR">'
+        LOGO_HTML = (
+            f'<img src="data:image/png;base64,{_b64}" '
+            f'style="height:120px;width:auto;max-width:270px;object-fit:contain;display:block;" '
+            f'alt="STAR">'
+        )
         break
 
 st.markdown(
@@ -88,6 +90,7 @@ st.markdown(
             color: var(--text-light) !important;
         }
 
+        /* Uploader & dropdowns clairs */
         [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"],
         [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] small,
         [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] span,
@@ -183,7 +186,7 @@ st.markdown(
         }
 
         /* =====================================================
-           EN-TÊTE HERO (Style capture : badge à gauche, titre, sous-titre, logo STAR à droite)
+           EN-TÊTE HERO (Logo agrandi à droite)
            ===================================================== */
         .sop-hero {
             background: linear-gradient(125deg, rgba(11, 43, 38, 0.94) 0%, rgba(5, 31, 32, 0.90) 65%, rgba(20, 184, 166, 0.16) 100%);
@@ -196,6 +199,7 @@ st.markdown(
             justify-content: space-between;
             gap: 1.5rem;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+            min-height: 145px;
         }
 
         .sop-hero-content {
@@ -243,15 +247,18 @@ st.markdown(
             display: flex;
             align-items: center;
             justify-content: flex-end;
+            overflow: visible;
         }
 
         .sop-hero-logo img {
-            max-height: 90px;
-            max-width: 190px;
+            height: 120px !important;
+            width: auto !important;
+            max-width: 270px !important;
             object-fit: contain;
             display: block;
         }
 
+        /* Métriques */
         [data-testid="stMetric"] {
             background: linear-gradient(160deg, rgba(13, 49, 44, 0.90) 0%, rgba(7, 30, 31, 0.94) 100%);
             border: 1px solid var(--border-subtle);
@@ -285,6 +292,7 @@ st.markdown(
             fill: #6EE7B7 !important;
         }
 
+        /* Onglets */
         .stTabs [data-baseweb="tab-list"] {
             gap: 0.5rem;
             background-color: rgba(7, 30, 31, 0.80);
@@ -312,66 +320,47 @@ st.markdown(
             border-color: var(--border-accent) !important;
         }
 
-        .sop-table-wrap {
-            max-height: 460px;
-            overflow: auto;
-            border: 1.5px solid #39FF14;
-            border-radius: 12px;
-            background-color: #082425;
-            margin-bottom: 1rem;
-        }
-
-        table.sop-grid-table {
-            width: 100%;
-            border-collapse: collapse;
-            background-color: #082425;
-            color: #FFFFFF;
-            font-size: 0.85rem;
-        }
-
-        table.sop-grid-table thead th {
-            position: sticky;
-            top: 0;
-            z-index: 2;
-            background-color: #020C0D !important;
-            color: #FFFFFF !important;
-            font-weight: 700 !important;
-            text-align: left;
-            padding: 0.65rem 0.75rem;
-            border: 1px solid #39FF14 !important;
-            border-bottom: 2px solid #39FF14 !important;
-            white-space: nowrap;
-        }
-
-        table.sop-grid-table tbody td {
-            background-color: #082425 !important;
-            color: #FFFFFF !important;
-            padding: 0.52rem 0.75rem;
-            border: 1px solid #39FF14 !important;
-            white-space: nowrap;
-        }
-
-        table.sop-grid-table tbody td.num {
-            text-align: right;
-            font-variant-numeric: tabular-nums;
-        }
-
-        table.sop-grid-table tbody tr:nth-child(even) td {
-            background-color: #0C2E30 !important;
-            color: #FFFFFF !important;
-        }
-
-        table.sop-grid-table tbody tr:hover td {
-            background-color: #133F42 !important;
-        }
-
+        /* =====================================================
+           TABLEAUX STREAMLIT (st.data_editor / st.dataframe / Glide Data Grid)
+           ===================================================== */
         [data-testid="stDataFrame"],
+        [data-testid="stDataFrameResizable"],
+        [data-testid="stDataEditor"],
         [data-testid="stTable"] {
             border: 1.5px solid #39FF14 !important;
             border-radius: 12px !important;
             background-color: #082425 !important;
+            overflow: hidden;
         }
 
+        /* Fond sombre des grilles Glide */
+        [data-testid="stDataFrame"] div[role="grid"],
+        [data-testid="stDataFrame"] div[role="grid"] > div,
+        [data-testid="stDataFrame"] canvas,
+        [data-testid="stDataEditor"] div[role="grid"],
+        [data-testid="stDataEditor"] canvas {
+            background-color: #082425 !important;
+            color: #FFFFFF !important;
+        }
+
+        /* Conteneur de données / cellules Glide */
+        [data-testid="stDataFrame"] .dvn-scroller,
+        [data-testid="stDataFrame"] .dvn-underlay,
+        [data-testid="stDataEditor"] .dvn-scroller,
+        [data-testid="stDataEditor"] .dvn-underlay {
+            background-color: #082425 !important;
+            color: #FFFFFF !important;
+        }
+
+        /* Style des sélecteurs / textes éditables dans data_editor */
+        [data-testid="stDataFrame"] input,
+        [data-testid="stDataEditor"] input {
+            color: #FFFFFF !important;
+            background-color: #092927 !important;
+            caret-color: #BEF264 !important;
+        }
+
+        /* Alerte / info / success */
         .stAlert,
         .stAlert * {
             color: var(--text-light) !important;
@@ -379,6 +368,14 @@ st.markdown(
             border-color: var(--border-subtle) !important;
         }
 
+        .stAlert [data-testid="stAlertContentSuccess"],
+        .stAlert [data-testid="stAlertContentError"],
+        .stAlert [data-testid="stAlertContentWarning"],
+        .stAlert [data-testid="stAlertContentInfo"] {
+            color: #E6F2EC !important;
+        }
+
+        /* Boutons / download */
         button[kind="primary"],
         button[kind="primary"] *,
         .stDownloadButton > button,
@@ -400,6 +397,7 @@ st.markdown(
             transform: translateY(-1px);
         }
 
+        /* Graphiques Plotly */
         .js-plotly-plot .gtitle,
         .js-plotly-plot .xtitle,
         .js-plotly-plot .ytitle,
@@ -410,7 +408,7 @@ st.markdown(
             color: #FFFFFF !important;
         }
 
-        /* Tableaux HTML fusionnés & détails agences */
+        /* Tableaux HTML fusionnés (Volumes / CA) */
         .sop-container {
             max-height: 900px;
             overflow-y: auto;
@@ -499,6 +497,7 @@ st.markdown(
             border: 1px solid #39FF14;
         }
 
+        /* Détails agences */
         .ag-container {
             font-family: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, sans-serif;
             font-size: 13px;
@@ -1055,10 +1054,10 @@ def styler_graphe(fig, titre, yaxis_titre, legend_titre="Segment"):
 
 def styler_ecart_negatif(val):
     if pd.notna(val) and float(val) < 0:
-        return "color: #FB7185; font-weight: bold;"
+        return "color: #FB7185; font-weight: bold; background-color: #082425;"
     if pd.notna(val) and float(val) > 0:
-        return "color: #6EE7B7; font-weight: 600;"
-    return ""
+        return "color: #6EE7B7; font-weight: 600; background-color: #082425;"
+    return "color: #FFFFFF; background-color: #082425;"
 
 def generer_html_fusionne(df_source, cols_annees, segments_cibles, afficher_evo=False):
     df_sub = df_source[df_source["Segment"].isin(segments_cibles)]
@@ -1152,6 +1151,7 @@ def generer_html_agences_par_mois(df_source, agences_cibles):
     return "".join(html)
 
 def styler_pivot_dispatch(df_wide):
+    """Applique un thème sombre complet sur toutes les cellules (y compris les mois) + ligne TOTAL."""
     df_res = df_wide.copy()
     mois_cols = [c for c in MOIS if c in df_res.columns]
     total_mois = df_res[mois_cols].sum(axis=0)
@@ -1160,20 +1160,65 @@ def styler_pivot_dispatch(df_wide):
         total_row["Total Annuel"] = total_mois.sum()
     df_res.loc["Total par mois"] = total_row
 
+    def style_cell(val):
+        return "background-color: #082425; color: #FFFFFF; border: 1px solid #39FF14; padding: 4px 8px;"
+
     def highlight_rows(row):
         if row.name == "Total par mois":
-            styles = ["background-color: #0C2E30; font-weight: bold; color: #BEF264; border-top: 2px solid #39FF14;"] * len(row)
+            styles = [
+                "background-color: #0C2E30; font-weight: bold; color: #BEF264; "
+                "border-top: 2px solid #39FF14; border-bottom: 1px solid #39FF14; border-left: 1px solid #39FF14; border-right: 1px solid #39FF14;"
+            ] * len(row)
             if "Total Annuel" in row.index:
                 idx_tot = list(row.index).index("Total Annuel")
-                styles[idx_tot] = "background-color: #123A34; font-weight: bold; color: #BEF264; border-top: 2px solid #39FF14;"
+                styles[idx_tot] = (
+                    "background-color: #123A34; font-weight: bold; color: #BEF264; "
+                    "border-top: 2px solid #39FF14; border-bottom: 1px solid #39FF14; border-left: 1px solid #39FF14; border-right: 1px solid #39FF14;"
+                )
             return styles
-        styles = ["color: #FFFFFF;"] * len(row)
+
+        styles = [
+            "background-color: #082425; color: #FFFFFF; "
+            "border: 1px solid #39FF14; padding: 4px 8px;"
+        ] * len(row)
         if "Total Annuel" in row.index:
             idx_tot = list(row.index).index("Total Annuel")
-            styles[idx_tot] = "background-color: #0E2F2C; font-weight: 600; color: #6EE7B7;"
+            styles[idx_tot] = (
+                "background-color: #0E2F2C; font-weight: 700; color: #6EE7B7; "
+                "border: 1px solid #39FF14; padding: 4px 8px;"
+            )
         return styles
 
-    return df_res.style.format("{:,.0f}").apply(highlight_rows, axis=1)
+    def style_header(df_style):
+        return pd.DataFrame(
+            [
+                [
+                    "background-color: #020C0D; color: #BEF264; font-weight: 700; "
+                    "border: 1px solid #39FF14; padding: 6px 8px; text-align: center;"
+                    for _ in df_style.columns
+                ]
+            ],
+            index=[""],
+            columns=df_style.columns,
+        )
+
+    styled = (
+        df_res.style
+        .format("{:,.0f}")
+        .apply(highlight_rows, axis=1)
+        .set_table_styles([
+            {"selector": "table", "props": [("background-color", "#082425"), ("color", "#FFFFFF"), ("border", "1.5px solid #39FF14"), ("border-collapse", "collapse")]},
+            {"selector": "th", "props": [("background-color", "#020C0D"), ("color", "#BEF264"), ("border", "1px solid #39FF14"), ("padding", "6px 8px"), ("text-align", "center")]},
+            {"selector": "td", "props": [("background-color", "#082425"), ("color", "#FFFFFF"), ("border", "1px solid #39FF14"), ("padding", "4px 8px")]},
+            {"selector": "tr:nth-child(even) td", "props": [("background-color", "#0C2E30")]},
+        ])
+        .set_properties(**{"background-color": "#082425", "color": "#FFFFFF", "border": "1px solid #39FF14"})
+    )
+    try:
+        styled = styled.set_sticky(axis="columns")
+    except Exception:
+        pass
+    return styled
 
 # =====================================================
 # NAVIGATION PRINCIPALE
@@ -1784,7 +1829,8 @@ with onglet_dispatch:
                     "Écart (hl)": "{:+,.0f}",
                     "% Réalisé": "{:.1f}%",
                 })
-                .map(styler_ecart_negatif, subset=["Écart (hl)"]),
+                .map(styler_ecart_negatif, subset=["Écart (hl)"])
+                .set_properties(**{"background-color": "#082425", "color": "#FFFFFF"}),
                 use_container_width=True,
                 hide_index=True,
             )
@@ -1797,7 +1843,8 @@ with onglet_dispatch:
                         "Réalisé": "{:,.0f}",
                         "Écart (hl)": "{:+,.0f}",
                     })
-                    .map(styler_ecart_negatif, subset=["Écart (hl)"]),
+                    .map(styler_ecart_negatif, subset=["Écart (hl)"])
+                    .set_properties(**{"background-color": "#082425", "color": "#FFFFFF"}),
                     use_container_width=True,
                     hide_index=True,
                 )
