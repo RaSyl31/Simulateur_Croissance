@@ -7,23 +7,29 @@ import plotly.express as px
 import streamlit as st
 
 # =====================================================
-# CONFIGURATION & EN-TÊTE + ONGLETS FIGÉS
+# CONFIGURATION & EN-TÊTE
 # =====================================================
 st.set_page_config(page_title="Simulateur S&OP & CA", page_icon="📈", layout="wide")
 
-# =====================================================
-# LOGO OPTIONNEL (Placez un fichier "logo.png" à côté du script ou laissez l'emoji 📈)
-# =====================================================
-LOGO_HTML = "📈"
-if os.path.exists("logo.png"):
-    with open("logo.png", "rb") as f:
-        _b64 = base64.b64encode(f.read()).decode()
-    LOGO_HTML = f'<img src="data:image/png;base64,{_b64}" style="width:52px;height:52px;object-fit:contain;" alt="Logo Perf_Co">'
+# --- Textes de l'en-tête (modifiables ici) ---
+BADGE_HERO = "OUTIL DE SIMULATION BY PERF_CO"
+TITRE_HERO = "SIMULATEUR CROISSANCE (VOLUME ET CA)"
+# Si vous préférez l'ancien titre, remplacez par : "PREVISION DES VENTES"
+SOUS_TITRE_HERO = "Evolution volume et CA pour 5 ans (2027 - 2031)"
+
+# --- Chargement du logo STAR.png ---
+LOGO_HTML = '<span style="font-size:2rem;">📈</span>'
+for _logo_path in ["STAR.png", "star.png", "logo.png"]:
+    if os.path.exists(_logo_path):
+        with open(_logo_path, "rb") as _f:
+            _b64 = base64.b64encode(_f.read()).decode()
+        LOGO_HTML = f'<img src="data:image/png;base64,{_b64}" style="max-height:90px;max-width:190px;object-fit:contain;" alt="STAR">'
+        break
 
 st.markdown(
     """
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
         :root {
             --bg-obsidian: #051F20;
@@ -50,7 +56,6 @@ st.markdown(
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        /* Ne pas écraser la police des icônes Material de Streamlit */
         .stApp span:not([data-testid="stIconMaterial"]):not(.material-symbols-rounded):not(.material-icons) {
             color: var(--text-light);
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -83,7 +88,6 @@ st.markdown(
             color: var(--text-light) !important;
         }
 
-        /* Zones claires : texte en noir (#000000) pour une lisibilité maximale */
         [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"],
         [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] small,
         [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] span,
@@ -178,33 +182,20 @@ st.markdown(
             height: 2.1rem !important;
         }
 
-        /* EN-TÊTE HERO */
+        /* =====================================================
+           EN-TÊTE HERO (Style capture : badge à gauche, titre, sous-titre, logo STAR à droite)
+           ===================================================== */
         .sop-hero {
             background: linear-gradient(125deg, rgba(11, 43, 38, 0.94) 0%, rgba(5, 31, 32, 0.90) 65%, rgba(20, 184, 166, 0.16) 100%);
             border: 1px solid var(--border-subtle);
-            border-radius: 20px;
+            border-radius: 18px;
             padding: 1.4rem 2rem;
             margin-bottom: 1.25rem;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 1.5rem;
-        }
-
-        .sop-hero-logo {
-            flex-shrink: 0;
-            width: 72px;
-            height: 72px;
-            border-radius: 18px;
-            background: linear-gradient(135deg, rgba(190, 242, 100, 0.22), rgba(110, 231, 183, 0.18));
-            border: 1.5px solid var(--border-accent);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.1rem;
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.30);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
         }
 
         .sop-hero-content {
@@ -215,41 +206,50 @@ st.markdown(
         .sop-eyebrow {
             display: inline-flex;
             align-items: center;
-            gap: 0.45rem;
-            font-size: 0.72rem;
+            gap: 0.4rem;
+            font-size: 0.68rem;
             font-weight: 700;
-            letter-spacing: 0.14em;
+            letter-spacing: 0.12em;
             text-transform: uppercase;
-            color: var(--accent-mint) !important;
-            background: rgba(110, 231, 183, 0.12);
-            border: 1px solid rgba(110, 231, 183, 0.30);
-            padding: 0.3rem 0.75rem;
+            color: #6EE7B7 !important;
+            background: rgba(20, 184, 166, 0.14);
+            border: 1px solid rgba(20, 184, 166, 0.35);
+            padding: 0.28rem 0.75rem;
             border-radius: 999px;
-            margin-bottom: 0.7rem;
+            margin-bottom: 0.75rem;
         }
 
         .sop-hero-title {
-            font-family: 'Cormorant Garamond', Georgia, serif !important;
-            font-size: 2.35rem;
-            font-weight: 700;
-            line-height: 1.08;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            font-size: 1.85rem;
+            font-weight: 800;
+            line-height: 1.15;
             color: #FFFFFF !important;
-            margin: 0 0 0.45rem 0;
-            letter-spacing: -0.01em;
-        }
-
-        .sop-hero-title em {
-            font-style: italic;
-            color: var(--accent-mint) !important;
-            font-weight: 600;
+            margin: 0 0 0.35rem 0;
+            letter-spacing: 0.01em;
+            text-transform: uppercase;
         }
 
         .sop-hero-sub {
-            color: var(--text-soft) !important;
-            font-size: 0.95rem;
-            line-height: 1.5;
+            color: #D1E7DD !important;
+            font-size: 0.85rem;
+            font-weight: 500;
+            line-height: 1.4;
             margin: 0;
-            max-width: 78ch;
+        }
+
+        .sop-hero-logo {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .sop-hero-logo img {
+            max-height: 90px;
+            max-width: 190px;
+            object-fit: contain;
+            display: block;
         }
 
         [data-testid="stMetric"] {
@@ -312,7 +312,6 @@ st.markdown(
             border-color: var(--border-accent) !important;
         }
 
-        /* Tableaux S&OP : fond sombre, police claire, en-tête plus sombre en gras, grilles en vert fluo (#39FF14) */
         .sop-table-wrap {
             max-height: 460px;
             overflow: auto;
@@ -411,7 +410,7 @@ st.markdown(
             color: #FFFFFF !important;
         }
 
-        /* Styles pour les tableaux HTML fusionnés et détails agences */
+        /* Tableaux HTML fusionnés & détails agences */
         .sop-container {
             max-height: 900px;
             overflow-y: auto;
@@ -500,7 +499,6 @@ st.markdown(
             border: 1px solid #39FF14;
         }
 
-        /* Détails agences */
         .ag-container {
             font-family: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, sans-serif;
             font-size: 13px;
@@ -569,12 +567,12 @@ st.markdown(
 st.markdown(
     f"""
     <div class="sop-hero">
-        <div class="sop-hero-logo">{LOGO_HTML}</div>
         <div class="sop-hero-content">
-            <div class="sop-eyebrow">● Outil de Simulation by Perf_Co ●</div>
-            <div class="sop-hero-title">Simulateur <em>croissance</em> (Volume et CA)</div>
-            <div class="sop-hero-sub">Evolution volume et CA pour 5 ans (2027 – 2031)</div>
+            <div class="sop-eyebrow">● {BADGE_HERO} ●</div>
+            <div class="sop-hero-title">{TITRE_HERO}</div>
+            <div class="sop-hero-sub">{SOUS_TITRE_HERO}</div>
         </div>
+        <div class="sop-hero-logo">{LOGO_HTML}</div>
     </div>
     """,
     unsafe_allow_html=True,
