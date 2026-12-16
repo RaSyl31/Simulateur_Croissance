@@ -4,6 +4,7 @@ import os
 import numpy as np
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 # =====================================================
@@ -15,15 +16,15 @@ BADGE_HERO = "OUTIL DE SIMULATION BY PERF_CO"
 TITRE_HERO = "SIMULATEUR CROISSANCE (VOLUME ET CA)"
 SOUS_TITRE_HERO = "Evolution volume et CA pour 5 ans (2027 - 2031)"
 
-# --- Chargement du logo STAR.png ---
-LOGO_HTML = '<span style="font-size:2.8rem;">📈</span>'
+# --- Chargement du logo STAR.png (agrandi) ---
+LOGO_HTML = '<span style="font-size:3.2rem;">📈</span>'
 for _logo_path in ["STAR.png", "star.png", "logo.png"]:
     if os.path.exists(_logo_path):
         with open(_logo_path, "rb") as _f:
             _b64 = base64.b64encode(_f.read()).decode()
         LOGO_HTML = (
             f'<img src="data:image/png;base64,{_b64}" '
-            f'style="height:120px;width:auto;max-width:270px;object-fit:contain;display:block;" '
+            f'style="height:130px;width:auto;max-width:280px;object-fit:contain;display:block;" '
             f'alt="STAR">'
         )
         break
@@ -90,7 +91,7 @@ st.markdown(
             color: var(--text-light) !important;
         }
 
-        /* Uploader & dropdowns clairs */
+        /* Zones claires (uploader & listes déroulantes) : texte noir */
         [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"],
         [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] small,
         [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] span,
@@ -186,7 +187,7 @@ st.markdown(
         }
 
         /* =====================================================
-           EN-TÊTE HERO (Logo agrandi à droite)
+           EN-TÊTE HERO + LOGO AGRANDI
            ===================================================== */
         .sop-hero {
             background: linear-gradient(125deg, rgba(11, 43, 38, 0.94) 0%, rgba(5, 31, 32, 0.90) 65%, rgba(20, 184, 166, 0.16) 100%);
@@ -199,7 +200,7 @@ st.markdown(
             justify-content: space-between;
             gap: 1.5rem;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
-            min-height: 145px;
+            min-height: 155px;
         }
 
         .sop-hero-content {
@@ -247,13 +248,12 @@ st.markdown(
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            overflow: visible;
         }
 
         .sop-hero-logo img {
-            height: 120px !important;
+            height: 130px !important;
             width: auto !important;
-            max-width: 270px !important;
+            max-width: 280px !important;
             object-fit: contain;
             display: block;
         }
@@ -321,67 +321,39 @@ st.markdown(
         }
 
         /* =====================================================
-           TABLEAUX STREAMLIT (st.data_editor / st.dataframe / Glide Data Grid)
+           BOUTONS (PRIMARY + SECONDARY RÉINITIALISER)
            ===================================================== */
-        [data-testid="stDataFrame"],
-        [data-testid="stDataFrameResizable"],
-        [data-testid="stDataEditor"],
-        [data-testid="stTable"] {
-            border: 1.5px solid #39FF14 !important;
-            border-radius: 12px !important;
-            background-color: #082425 !important;
-            overflow: hidden;
-        }
-
-        /* Fond sombre des grilles Glide */
-        [data-testid="stDataFrame"] div[role="grid"],
-        [data-testid="stDataFrame"] div[role="grid"] > div,
-        [data-testid="stDataFrame"] canvas,
-        [data-testid="stDataEditor"] div[role="grid"],
-        [data-testid="stDataEditor"] canvas {
-            background-color: #082425 !important;
-            color: #FFFFFF !important;
-        }
-
-        /* Conteneur de données / cellules Glide */
-        [data-testid="stDataFrame"] .dvn-scroller,
-        [data-testid="stDataFrame"] .dvn-underlay,
-        [data-testid="stDataEditor"] .dvn-scroller,
-        [data-testid="stDataEditor"] .dvn-underlay {
-            background-color: #082425 !important;
-            color: #FFFFFF !important;
-        }
-
-        /* Style des sélecteurs / textes éditables dans data_editor */
-        [data-testid="stDataFrame"] input,
-        [data-testid="stDataEditor"] input {
-            color: #FFFFFF !important;
-            background-color: #092927 !important;
-            caret-color: #BEF264 !important;
-        }
-
-        /* Alerte / info / success */
-        .stAlert,
-        .stAlert * {
-            color: var(--text-light) !important;
-            background-color: rgba(11, 43, 38, 0.85) !important;
-            border-color: var(--border-subtle) !important;
-        }
-
-        .stAlert [data-testid="stAlertContentSuccess"],
-        .stAlert [data-testid="stAlertContentError"],
-        .stAlert [data-testid="stAlertContentWarning"],
-        .stAlert [data-testid="stAlertContentInfo"] {
-            color: #E6F2EC !important;
-        }
-
-        /* Boutons / download */
         button[kind="primary"],
         button[kind="primary"] *,
         .stDownloadButton > button,
         .stDownloadButton > button * {
             color: #051F20 !important;
             font-weight: 700 !important;
+        }
+
+        button[kind="primary"] {
+            background: linear-gradient(135deg, #BEF264 0%, #86EFAC 100%) !important;
+            border: none !important;
+            border-radius: 10px !important;
+        }
+
+        button[kind="secondary"] {
+            background-color: #0B2B26 !important;
+            color: #FFFFFF !important;
+            border: 1px solid #39FF14 !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+        }
+
+        button[kind="secondary"] *,
+        button[kind="secondary"] p,
+        button[kind="secondary"] span {
+            color: #FFFFFF !important;
+        }
+
+        button[kind="secondary"]:hover {
+            background-color: #123A34 !important;
+            border-color: #BEF264 !important;
         }
 
         .stDownloadButton > button {
@@ -397,18 +369,93 @@ st.markdown(
             transform: translateY(-1px);
         }
 
-        /* Graphiques Plotly */
-        .js-plotly-plot .gtitle,
-        .js-plotly-plot .xtitle,
-        .js-plotly-plot .ytitle,
-        .js-plotly-plot .legendtext,
-        .js-plotly-plot .xtick text,
-        .js-plotly-plot .ytick text {
-            fill: #FFFFFF !important;
-            color: #FFFFFF !important;
+        /* =====================================================
+           st.data_editor / st.dataframe : NE PAS ÉCRASER LE CANVAS !
+           On garde le rendu natif Streamlit + bordure verte fluo
+           ===================================================== */
+        [data-testid="stDataFrame"],
+        [data-testid="stDataFrameResizable"],
+        [data-testid="stDataEditor"] {
+            border: 1.5px solid #39FF14 !important;
+            border-radius: 12px !important;
+            overflow: hidden !important;
+            background-color: #082425 !important;
         }
 
-        /* Tableaux HTML fusionnés (Volumes / CA) */
+        /* =====================================================
+           TABLEAUX HTML UNIFIÉS (Même style que capture CA Détaillé)
+           ===================================================== */
+        .sop-table-scroll {
+            max-height: 520px;
+            overflow: auto;
+            border: 1.5px solid #39FF14;
+            border-radius: 10px;
+            background-color: #082425;
+            margin-top: 6px;
+            margin-bottom: 12px;
+        }
+
+        table.sop-grid {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #082425;
+            color: #FFFFFF;
+            font-size: 13px;
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        table.sop-grid thead th {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            background-color: #020C0D !important;
+            color: #FFFFFF !important;
+            font-weight: 700;
+            padding: 8px 10px;
+            border: 1px solid #39FF14;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        table.sop-grid tbody td {
+            background-color: #082425;
+            color: #FFFFFF;
+            padding: 6px 10px;
+            border: 1px solid #39FF14;
+            white-space: nowrap;
+        }
+
+        table.sop-grid tbody tr:nth-child(even) td {
+            background-color: #0B2C28;
+        }
+
+        table.sop-grid tbody tr:hover td {
+            background-color: #133F42 !important;
+        }
+
+        table.sop-grid td.num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        table.sop-grid td.txt {
+            text-align: left;
+        }
+
+        table.sop-grid tr.row-total td {
+            background-color: #0C2E30 !important;
+            color: #BEF264 !important;
+            font-weight: 700;
+            border-top: 2px solid #BEF264;
+        }
+
+        table.sop-grid tr.row-subtotal td {
+            background-color: #123A34 !important;
+            color: #6EE7B7 !important;
+            font-weight: 700;
+        }
+
+        /* Conteneurs des grands tableaux fusionnés Volumes / CA / Agences */
         .sop-container {
             max-height: 900px;
             overflow-y: auto;
@@ -437,7 +484,7 @@ st.markdown(
             font-weight: 700;
         }
         table.sop-table td {
-            padding: 5px 10px;
+            padding: 6px 10px;
             border: 1px solid #39FF14;
             color: #FFFFFF;
         }
@@ -557,6 +604,14 @@ st.markdown(
             font-weight: bold;
             background-color: #0C2E30;
             color: #BEF264;
+        }
+
+        /* Alertes Streamlit */
+        .stAlert,
+        .stAlert * {
+            color: var(--text-light) !important;
+            background-color: rgba(11, 43, 38, 0.85) !important;
+            border-color: var(--border-subtle) !important;
         }
     </style>
     """,
@@ -1049,15 +1104,66 @@ def styler_graphe(fig, titre, yaxis_titre, legend_titre="Segment"):
         xaxis=dict(tickfont=dict(color="#FFFFFF"), title_font=dict(color="#FFFFFF")),
         yaxis=dict(tickfont=dict(color="#FFFFFF"), title_font=dict(color="#FFFFFF")),
         legend=dict(font=dict(color="#FFFFFF"), title_font=dict(color="#FFFFFF")),
+        hoverlabel=dict(
+            bgcolor="#0B2B26",
+            bordercolor="#39FF14",
+            font=dict(color="#FFFFFF", size=12, family="Plus Jakarta Sans, sans-serif"),
+        ),
     )
     return fig
 
-def styler_ecart_negatif(val):
-    if pd.notna(val) and float(val) < 0:
-        return "color: #FB7185; font-weight: bold; background-color: #082425;"
-    if pd.notna(val) and float(val) > 0:
-        return "color: #6EE7B7; font-weight: 600; background-color: #082425;"
-    return "color: #FFFFFF; background-color: #082425;"
+def afficher_tableau_sop_html(df, col_num=None, col_txt=None, col_totale=None, hauteur_max="460px"):
+    """Affiche n'importe quel DataFrame avec le style sombre + grille vert fluo #39FF14 identique à la capture CA Détaillé."""
+    if col_num is None:
+        col_num = []
+    if col_txt is None:
+        col_txt = []
+    col_totale = col_totale or []
+
+    html = [f'<div class="sop-table-scroll" style="max-height:{hauteur_max};"><table class="sop-grid"><thead><tr>']
+    for c in df.columns:
+        html.append(f"<th>{c}</th>")
+    html.append("</tr></thead><tbody>")
+
+    for idx, row in df.iterrows():
+        idx_str = str(idx)
+        is_total = idx_str.upper().startswith("TOTAL")
+        is_sub = ("TOTAL" in idx_str.upper()) and not is_total
+        tr_class = ""
+        if is_total:
+            tr_class = ' class="row-total"'
+        elif is_sub:
+            tr_class = ' class="row-subtotal"'
+        html.append(f"<tr{tr_class}>")
+        for c in df.columns:
+            val = row[c]
+            is_num = (c in col_num) or isinstance(val, (int, float, np.number))
+            if is_num and not isinstance(val, str):
+                txt_val = fmt_val(val)
+                td_cls = "num"
+            else:
+                txt_val = "" if pd.isna(val) else str(val)
+                td_cls = "txt" if c in col_txt else "num"
+            style_extra = ""
+            if c in col_totale and not is_total:
+                style_extra = ' style="background-color:#0E2F2C !important;color:#6EE7B7 !important;font-weight:700;"'
+            html.append(f'<td class="{td_cls}"{style_extra}>{txt_val}</td>')
+        html.append("</tr>")
+    html.append("</tbody></table></div>")
+    return "".join(html)
+
+def afficher_editeur_sop(df, col_config, key, height=None):
+    """st.data_editor avec compatibilité maximale (le canvas natif reste visible, sans écrasement CSS)."""
+    kwargs = dict(
+        data=df,
+        column_config=col_config,
+        hide_index=True,
+        use_container_width=True,
+        key=key,
+    )
+    if height is not None:
+        kwargs["height"] = height
+    return st.data_editor(**kwargs)
 
 def generer_html_fusionne(df_source, cols_annees, segments_cibles, afficher_evo=False):
     df_sub = df_source[df_source["Segment"].isin(segments_cibles)]
@@ -1150,76 +1256,6 @@ def generer_html_agences_par_mois(df_source, agences_cibles):
     html.append("</div>")
     return "".join(html)
 
-def styler_pivot_dispatch(df_wide):
-    """Applique un thème sombre complet sur toutes les cellules (y compris les mois) + ligne TOTAL."""
-    df_res = df_wide.copy()
-    mois_cols = [c for c in MOIS if c in df_res.columns]
-    total_mois = df_res[mois_cols].sum(axis=0)
-    total_row = {c: total_mois[c] for c in mois_cols}
-    if "Total Annuel" in df_res.columns:
-        total_row["Total Annuel"] = total_mois.sum()
-    df_res.loc["Total par mois"] = total_row
-
-    def style_cell(val):
-        return "background-color: #082425; color: #FFFFFF; border: 1px solid #39FF14; padding: 4px 8px;"
-
-    def highlight_rows(row):
-        if row.name == "Total par mois":
-            styles = [
-                "background-color: #0C2E30; font-weight: bold; color: #BEF264; "
-                "border-top: 2px solid #39FF14; border-bottom: 1px solid #39FF14; border-left: 1px solid #39FF14; border-right: 1px solid #39FF14;"
-            ] * len(row)
-            if "Total Annuel" in row.index:
-                idx_tot = list(row.index).index("Total Annuel")
-                styles[idx_tot] = (
-                    "background-color: #123A34; font-weight: bold; color: #BEF264; "
-                    "border-top: 2px solid #39FF14; border-bottom: 1px solid #39FF14; border-left: 1px solid #39FF14; border-right: 1px solid #39FF14;"
-                )
-            return styles
-
-        styles = [
-            "background-color: #082425; color: #FFFFFF; "
-            "border: 1px solid #39FF14; padding: 4px 8px;"
-        ] * len(row)
-        if "Total Annuel" in row.index:
-            idx_tot = list(row.index).index("Total Annuel")
-            styles[idx_tot] = (
-                "background-color: #0E2F2C; font-weight: 700; color: #6EE7B7; "
-                "border: 1px solid #39FF14; padding: 4px 8px;"
-            )
-        return styles
-
-    def style_header(df_style):
-        return pd.DataFrame(
-            [
-                [
-                    "background-color: #020C0D; color: #BEF264; font-weight: 700; "
-                    "border: 1px solid #39FF14; padding: 6px 8px; text-align: center;"
-                    for _ in df_style.columns
-                ]
-            ],
-            index=[""],
-            columns=df_style.columns,
-        )
-
-    styled = (
-        df_res.style
-        .format("{:,.0f}")
-        .apply(highlight_rows, axis=1)
-        .set_table_styles([
-            {"selector": "table", "props": [("background-color", "#082425"), ("color", "#FFFFFF"), ("border", "1.5px solid #39FF14"), ("border-collapse", "collapse")]},
-            {"selector": "th", "props": [("background-color", "#020C0D"), ("color", "#BEF264"), ("border", "1px solid #39FF14"), ("padding", "6px 8px"), ("text-align", "center")]},
-            {"selector": "td", "props": [("background-color", "#082425"), ("color", "#FFFFFF"), ("border", "1px solid #39FF14"), ("padding", "4px 8px")]},
-            {"selector": "tr:nth-child(even) td", "props": [("background-color", "#0C2E30")]},
-        ])
-        .set_properties(**{"background-color": "#082425", "color": "#FFFFFF", "border": "1px solid #39FF14"})
-    )
-    try:
-        styled = styled.set_sticky(axis="columns")
-    except Exception:
-        pass
-    return styled
-
 # =====================================================
 # NAVIGATION PRINCIPALE
 # =====================================================
@@ -1235,15 +1271,14 @@ onglet_vol, onglet_ca, onglet_agences, onglet_dispatch = st.tabs([
 # #####################################################
 with onglet_vol:
     st.subheader("1️⃣ Objectifs Globaux (Volumes en hl)")
-    df_obj = st.data_editor(
+    df_obj = afficher_editeur_sop(
         st.session_state.objectifs,
         column_config={
             "Année": st.column_config.TextColumn("Année", disabled=True),
             "Volume": st.column_config.NumberColumn("Volume Objectif (hl)", format="%d", min_value=0, step=10000),
         },
-        hide_index=True,
-        use_container_width=True,
         key="editor_objectif",
+        height=220,
     )
     st.session_state.objectifs = df_obj
 
@@ -1253,7 +1288,7 @@ with onglet_vol:
     col_config_mix = {"Segment": st.column_config.TextColumn("Segment", disabled=True)}
     for annee in ANNEES:
         col_config_mix[annee] = st.column_config.NumberColumn(annee, format="%.2f %%", min_value=0.0, max_value=100.0, step=0.05)
-    df_mix = st.data_editor(st.session_state.mix, column_config=col_config_mix, hide_index=True, use_container_width=True, key="mix_editor")
+    df_mix = afficher_editeur_sop(st.session_state.mix, col_config=col_config_mix, key="mix_editor", height=250)
     erreurs_mix = []
     for annee in ANNEES:
         st.session_state.mix.loc[st.session_state.mix["Segment"] != "TOTAL", annee] = df_mix.loc[df_mix["Segment"] != "TOTAL", annee].values
@@ -1283,7 +1318,7 @@ with onglet_vol:
         col_cfg_pm = {"Segment": st.column_config.TextColumn("Segment", disabled=True), "Marque": st.column_config.TextColumn("Marque", disabled=True)}
         for annee in ANNEES:
             col_cfg_pm[annee] = st.column_config.NumberColumn(annee, format="%.2f %%", min_value=0.0, max_value=100.0, step=0.1)
-        df_pm_edited = st.data_editor(df_pm_view, column_config=col_cfg_pm, hide_index=True, use_container_width=True, key="editor_poids_marques")
+        df_pm_edited = afficher_editeur_sop(df_pm_view, col_config=col_cfg_pm, key="editor_poids_marques", height=300)
         for idx, row in df_pm_edited.iterrows():
             mask = (st.session_state.poids_marques["Segment"] == row["Segment"]) & (st.session_state.poids_marques["Marque"] == row["Marque"])
             for annee in ANNEES:
@@ -1377,7 +1412,7 @@ with onglet_vol:
         col_cfg_ps = {"Segment": st.column_config.TextColumn("Segment", disabled=True), "Marque": st.column_config.TextColumn("Marque", disabled=True), "SKU": st.column_config.TextColumn("Article (SKU)", disabled=True)}
         for annee in ANNEES:
             col_cfg_ps[annee] = st.column_config.NumberColumn(annee, format="%.2f %%", min_value=0.0, max_value=100.0, step=0.1)
-        df_ps_edited = st.data_editor(df_ps_view, column_config=col_cfg_ps, hide_index=True, use_container_width=True, key="editor_poids_skus")
+        df_ps_edited = afficher_editeur_sop(df_ps_view, col_config=col_cfg_ps, key="editor_poids_skus", height=300)
         for idx, row in df_ps_edited.iterrows():
             mask = (st.session_state.poids_skus["Segment"] == row["Segment"]) & (st.session_state.poids_skus["Marque"] == row["Marque"]) & (st.session_state.poids_skus["SKU"] == row["SKU"])
             for annee in ANNEES:
@@ -1568,7 +1603,7 @@ with onglet_ca:
     }
     for annee in ANNEES:
         col_cfg_prix[annee] = st.column_config.NumberColumn(f"Prix {annee}", format="%.0f", min_value=0.0, step=10.0)
-    df_prix_edited = st.data_editor(df_prix_view, column_config=col_cfg_prix, hide_index=True, use_container_width=True, height=350, key="editor_prix_skus")
+    df_prix_edited = afficher_editeur_sop(df_prix_view, col_config=col_cfg_prix, key="editor_prix_skus", height=350)
     for idx, row in df_prix_edited.iterrows():
         mask = (st.session_state.prix_skus["Segment"] == row["Segment"]) & (st.session_state.prix_skus["Marque"] == row["Marque"]) & (st.session_state.prix_skus["SKU"] == row["SKU"])
         for annee in ANNEES:
@@ -1813,40 +1848,32 @@ with onglet_dispatch:
             k2.metric("Réalisé", fmt_val(tot_r), f"{tot_pct_r:.1f}% du budget")
             k3.metric("Écart (hl)", f"{tot_eca:+,.0f}".replace(",", " "))
 
-            df_sum_show = df_sum_m.copy()
-            df_sum_show.loc[len(df_sum_show)] = {
-                "Mois": "TOTAL",
+            df_sum_show = df_sum_m.set_index("Mois").copy()
+            df_sum_show.loc["TOTAL"] = {
                 "Budget": tot_b,
                 "Réalisé": tot_r,
                 "Écart (hl)": tot_eca,
                 "% Réalisé": tot_pct_r,
             }
-            st.dataframe(
-                df_sum_show.style
-                .format({
-                    "Budget": "{:,.0f}",
-                    "Réalisé": "{:,.0f}",
-                    "Écart (hl)": "{:+,.0f}",
-                    "% Réalisé": "{:.1f}%",
-                })
-                .map(styler_ecart_negatif, subset=["Écart (hl)"])
-                .set_properties(**{"background-color": "#082425", "color": "#FFFFFF"}),
-                use_container_width=True,
-                hide_index=True,
+            st.markdown(
+                afficher_tableau_sop_html(
+                    df_sum_show,
+                    col_num=["Budget", "Réalisé", "Écart (hl)", "% Réalisé"],
+                    col_txt=["Mois"],
+                    hauteur_max="420px",
+                ),
+                unsafe_allow_html=True,
             )
 
             with st.expander("📋 Détail par Mois et par Segment (Budget, Réalisé, Écart)", expanded=False):
-                st.dataframe(
-                    df_ms[["Mois", "Segment", "Budget", "Réalisé", "Écart (hl)"]].style
-                    .format({
-                        "Budget": "{:,.0f}",
-                        "Réalisé": "{:,.0f}",
-                        "Écart (hl)": "{:+,.0f}",
-                    })
-                    .map(styler_ecart_negatif, subset=["Écart (hl)"])
-                    .set_properties(**{"background-color": "#082425", "color": "#FFFFFF"}),
-                    use_container_width=True,
-                    hide_index=True,
+                df_det = df_ms[["Mois", "Segment", "Budget", "Réalisé", "Écart (hl)"]].set_index(["Mois", "Segment"])
+                st.markdown(
+                    afficher_tableau_sop_html(
+                        df_det,
+                        col_num=["Budget", "Réalisé", "Écart (hl)"],
+                        hauteur_max="420px",
+                    ),
+                    unsafe_allow_html=True,
                 )
         else:
             fig_disp_mois = px.bar(
@@ -1864,9 +1891,20 @@ with onglet_dispatch:
             .fillna(0.0)
         )
         df_pivot_wide["Total Annuel"] = df_pivot_wide.sum(axis=1)
+        total_mois_row = df_pivot_wide.sum(axis=0)
+        df_pivot_wide.loc["TOTAL PAR MOIS"] = total_mois_row
+        df_pivot_wide.index.name = "Agence"
 
         st.markdown(f"#### 📊 Volume dispatché par Agence et par Mois pour {annee_dispatch}")
-        st.dataframe(styler_pivot_dispatch(df_pivot_wide), use_container_width=True)
+        st.markdown(
+            afficher_tableau_sop_html(
+                df_pivot_wide,
+                col_num=MOIS + ["Total Annuel"],
+                col_totale=["Total Annuel"],
+                hauteur_max="480px",
+            ),
+            unsafe_allow_html=True,
+        )
 
         st.markdown("---")
         st.subheader("📥 Téléchargement Global (Toutes années 2027–2031 + Synthèse Mensuelle)")
