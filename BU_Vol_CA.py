@@ -23,8 +23,61 @@ for _logo_path in ["STAR.png", "star.png", "logo.png"]:
     if os.path.exists(_logo_path):
         with open(_logo_path, "rb") as _f:
             _b64 = base64.b64encode(_f.read()).decode()
-        LOGO_HTML = f'<img src="data:image/png;base64,{_b64}" style="max-height:90px;max-width:190px;object-fit:contain;" alt="STAR">'
+        LOGO_HTML = f'<img src="data:image/png;base64,{_b64}" style="max-height:135px;max-width:280px;width:auto;height:auto;object-fit:contain;" alt="STAR">'
         break
+
+# --- Chargement des logos des marques ---
+MARQUE_LOGO_FILES = {
+    "Beaufort": "Logo Beaufort.png",
+    "Booster": "Logo Booster.png",
+    "Cristal": "Logo Cristal.png",
+    "FOSA": "Logo FOSA.png",
+    "FRESH": "Logo Fresh.png",
+    "Gold": "Logo Gold.png",
+    "Queen": "Logo Queens.png",
+    "THB": "Logo THB.png",
+    "Tonic": "Logo Tonic.png",
+    "World Cola": "Logo World Cola.png",
+    "XXL": "Logo XXL.png",
+    "Caprice": "Logo caprice.png",
+    "Cristalline": "Logo cristalline.png",
+    "Eau vive": "Logo eau vive.png",
+}
+
+def _charger_logos_marques():
+    logos_b64 = {}
+    fichiers_lower = {}
+    try:
+        for _fn in os.listdir("."):
+            if _fn.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+                fichiers_lower[_fn.lower()] = _fn
+    except Exception:
+        pass
+    for _marque, _nom_fichier in MARQUE_LOGO_FILES.items():
+        _chemin = _nom_fichier if os.path.exists(_nom_fichier) else fichiers_lower.get(_nom_fichier.lower())
+        if _chemin and os.path.exists(_chemin):
+            try:
+                with open(_chemin, "rb") as _fm:
+                    _b64m = base64.b64encode(_fm.read()).decode()
+                _ext = os.path.splitext(_chemin)[1].lstrip(".").lower()
+                _mime = "jpeg" if _ext == "jpg" else _ext
+                logos_b64[_marque] = f"data:image/{_mime};base64,{_b64m}"
+            except Exception:
+                pass
+    return logos_b64
+
+MARQUE_LOGOS_B64 = _charger_logos_marques()
+
+def formater_marque_html(marque):
+    _src = MARQUE_LOGOS_B64.get(marque)
+    if _src:
+        return (
+            f'<div class="marque-logo-cell">'
+            f'<img src="{_src}" class="marque-logo-img" alt="{marque}">'
+            f'<span>{marque}</span>'
+            f'</div>'
+        )
+    return marque
 
 st.markdown(
     """
@@ -323,8 +376,10 @@ st.markdown(
         }
 
         .sop-hero-logo img {
-            max-height: 90px;
-            max-width: 190px;
+            max-height: 135px;
+            max-width: 280px;
+            width: auto;
+            height: auto;
             object-fit: contain;
             display: block;
         }
@@ -614,9 +669,27 @@ st.markdown(
             font-weight: bold;
             text-align: center;
             vertical-align: middle;
-            width: 130px;
+            width: 145px;
+            min-width: 130px;
             color: #E6F2EC;
             border: 1px solid #39FF14;
+            padding: 6px 8px;
+        }
+        .marque-logo-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .marque-logo-img {
+            max-height: 36px;
+            max-width: 82px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 4px;
         }
         .row-marque-top td {
             background-color: #0E2F2C;
@@ -1303,7 +1376,7 @@ def generer_html_fusionne(df_source, cols_annees, segments_cibles, afficher_evo=
         html.append("</tr>")
         for marque in marques:
             marq_data = seg_data[seg_data["Marque"] == marque]
-            html.append(f'<tr class="row-marque-top"><td rowspan="{1 + len(marq_data)}" class="cell-marque-side">{marque}</td><td style="text-align:left;"></td>')
+            html.append(f'<tr class="row-marque-top"><td rowspan="{1 + len(marq_data)}" class="cell-marque-side">{formater_marque_html(marque)}</td><td style="text-align:left;"></td>')
             for annee in cols_annees:
                 html.append(f"<td>{fmt_val(marq_data[annee].sum())}</td>")
             html.append("</tr>")
