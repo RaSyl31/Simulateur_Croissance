@@ -531,7 +531,6 @@ st.markdown(
 
         /* Tableaux éditables (st.data_editor) : fond sombre, police claire et agrandie */
         [data-testid="stDataFrame"],
-        [data-testid="stDataFrame"] > div,
         [data-testid="stTable"] {
             border: 1.5px solid #39FF14 !important;
             border-radius: 12px !important;
@@ -539,9 +538,9 @@ st.markdown(
             overflow: hidden !important;
         }
 
-        [data-testid="stDataFrame"] {
-            padding: 0 12px !important;
-            box-sizing: border-box !important;
+        [data-testid="stDataFrame"] > div {
+            border: none !important;
+            background-color: #082425 !important;
         }
 
         /* Inverse le canvas blanc natif de st.data_editor vers un fond sombre avec texte clair contrasté */
