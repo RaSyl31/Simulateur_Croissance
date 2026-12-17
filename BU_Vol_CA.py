@@ -529,40 +529,41 @@ st.markdown(
             color: #BEF264 !important;
         }
 
-        /* Tableaux éditables (st.data_editor) : fond blanc, texte bien noir et contrasté */
+        /* Tableaux éditables (st.data_editor) : fond sombre, police claire bien lisible */
         [data-testid="stDataFrame"],
         [data-testid="stDataFrame"] > div,
         [data-testid="stTable"] {
             border: 1.5px solid #39FF14 !important;
             border-radius: 12px !important;
-            background-color: #FFFFFF !important;
+            background-color: #082425 !important;
             overflow: hidden !important;
         }
 
-        /* Renforce fortement le contraste du texte (en-têtes et valeurs) dessiné sur le canvas blanc */
+        /* Inverse le canvas blanc natif de st.data_editor vers un fond sombre avec texte clair contrasté */
         [data-testid="stDataFrame"] canvas {
-            filter: contrast(1.55) brightness(0.96) !important;
+            filter: invert(0.92) hue-rotate(180deg) contrast(1.25) brightness(0.96) !important;
         }
 
-        /* Texte noir bien lisible lors de la saisie/édition d'une cellule */
+        /* Saisie/édition d'une cellule : fond sombre et police blanche nette */
         [data-testid="stDataFrame"] input,
         [data-testid="stDataFrame"] textarea,
         [data-testid="stDataFrame"] [contenteditable="true"],
         .gdg-input,
         .gdg-input input,
         .gdg-input textarea {
-            color: #000000 !important;
-            background-color: #FFFFFF !important;
+            color: #FFFFFF !important;
+            background-color: #082425 !important;
             font-weight: 700 !important;
             font-size: 14px !important;
-            -webkit-text-fill-color: #000000 !important;
+            -webkit-text-fill-color: #FFFFFF !important;
         }
 
-        /* Icônes et barre d'outils du tableau blanc */
+        /* Icônes et barre d'outils du tableau sombre */
         [data-testid="stDataFrame"] [data-testid="stElementToolbar"],
         [data-testid="stDataFrame"] [data-testid="stElementToolbar"] * {
-            color: #000000 !important;
-            fill: #000000 !important;
+            background-color: #0B2B26 !important;
+            color: #FFFFFF !important;
+            fill: #FFFFFF !important;
         }
 
         .stAlert,
