@@ -747,6 +747,23 @@ st.markdown(
             font-weight: bold;
             color: #E6F2EC;
             border: 1px solid #39FF14;
+            white-space: nowrap;
+        }
+        .evo-badge {
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 6px;
+            padding: 1px 5px;
+            border-radius: 999px;
+            display: inline-block;
+        }
+        .evo-pos {
+            color: #6EE7B7 !important;
+            background-color: rgba(110, 231, 183, 0.16);
+        }
+        .evo-neg {
+            color: #FB7185 !important;
+            background-color: rgba(251, 113, 133, 0.16);
         }
         .cell-sku {
             background-color: #082425;
@@ -1429,8 +1446,16 @@ def generer_html_fusionne(df_source, cols_annees, segments_cibles, afficher_evo=
         for marque in marques:
             marq_data = seg_data[seg_data["Marque"] == marque]
             html.append(f'<tr class="row-marque-top"><td rowspan="{1 + len(marq_data)}" class="cell-marque-side">{formater_marque_html(marque)}</td><td style="text-align:center;"></td>')
-            for annee in cols_annees:
-                html.append(f"<td>{fmt_val(marq_data[annee].sum())}</td>")
+            for i_a, annee in enumerate(cols_annees):
+                val_curr = marq_data[annee].sum()
+                cell_txt = fmt_val(val_curr)
+                if afficher_evo and i_a > 0 and val_curr > 0:
+                    val_prev = marq_data[cols_annees[i_a - 1]].sum()
+                    if val_prev > 0:
+                        taux_m = ((val_curr - val_prev) / val_prev) * 100.0
+                        cls_evo = "evo-pos" if taux_m >= 0 else "evo-neg"
+                        cell_txt += f' <span class="evo-badge {cls_evo}">({taux_m:+.1f}%)</span>'
+                html.append(f"<td>{cell_txt}</td>")
             html.append("</tr>")
             for _, row in marq_data.iterrows():
                 html.append("<tr>")
