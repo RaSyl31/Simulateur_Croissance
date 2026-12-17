@@ -462,7 +462,7 @@ st.markdown(
             border-collapse: collapse;
             background-color: #082425;
             color: #FFFFFF;
-            font-size: 15px;
+            font-size: 13px;
         }
 
         table.sop-grid-table thead th {
@@ -539,10 +539,6 @@ st.markdown(
             overflow: hidden !important;
         }
 
-        [data-testid="stDataFrame"] {
-            zoom: 1.18;
-        }
-
         /* Inverse le canvas blanc natif de st.data_editor vers un fond sombre avec texte clair contrasté */
         [data-testid="stDataFrame"] canvas {
             filter: invert(0.92) hue-rotate(180deg) contrast(1.30) brightness(1.02) !important;
@@ -558,7 +554,7 @@ st.markdown(
             color: #FFFFFF !important;
             background-color: #082425 !important;
             font-weight: 700 !important;
-            font-size: 16px !important;
+            font-size: 14px !important;
             -webkit-text-fill-color: #FFFFFF !important;
         }
 
@@ -643,7 +639,7 @@ st.markdown(
             border: 1.5px solid #39FF14;
             border-radius: 12px;
             font-family: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, sans-serif;
-            font-size: 15px;
+            font-size: 13px;
             background-color: #082425;
         }
         table.sop-table {
@@ -745,7 +741,7 @@ st.markdown(
 
         .ag-container {
             font-family: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, sans-serif;
-            font-size: 15px;
+            font-size: 13px;
             color: #FFFFFF;
         }
         .ag-container details {
