@@ -469,9 +469,9 @@ st.markdown(
             position: sticky;
             top: 0;
             z-index: 2;
-            background-color: #020C0D !important;
-            color: #FFFFFF !important;
-            font-weight: 700 !important;
+            background-color: #0E3A36 !important;
+            color: #BEF264 !important;
+            font-weight: 800 !important;
             text-align: center;
             padding: 8px 10px;
             border: 1px solid #39FF14 !important;
@@ -532,10 +532,25 @@ st.markdown(
         /* Tableaux éditables (st.data_editor) : fond sombre, police claire et agrandie */
         [data-testid="stDataFrame"],
         [data-testid="stTable"] {
+            position: relative !important;
             border: 1.5px solid #39FF14 !important;
             border-radius: 12px !important;
             background-color: #082425 !important;
             overflow: hidden !important;
+        }
+
+        /* Bandeau visuel sur l'en-tête des tableaux st.data_editor (non bloquant au clic) */
+        [data-testid="stDataFrame"]::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 36px;
+            background: linear-gradient(180deg, rgba(190, 242, 100, 0.24) 0%, rgba(20, 184, 166, 0.22) 100%);
+            border-bottom: 2px solid #39FF14;
+            pointer-events: none;
+            z-index: 3;
         }
 
         [data-testid="stDataFrame"] > div {
@@ -657,13 +672,14 @@ st.markdown(
         table.sop-table thead th {
             position: sticky;
             top: 0;
-            background-color: #020C0D;
-            color: #FFFFFF;
-            padding: 8px;
+            background-color: #0E3A36;
+            color: #BEF264;
+            padding: 9px 8px;
             border: 1px solid #39FF14;
+            border-bottom: 2px solid #39FF14;
             z-index: 2;
             text-align: center;
-            font-weight: 700;
+            font-weight: 800;
         }
         table.sop-table td {
             padding: 5px 10px;
@@ -784,12 +800,13 @@ st.markdown(
             color: #FFFFFF;
         }
         .ag-table th {
-            background-color: #020C0D;
-            padding: 6px 10px;
+            background-color: #0E3A36;
+            padding: 7px 10px;
             border: 1px solid #39FF14;
+            border-bottom: 2px solid #39FF14;
             text-align: center;
-            font-weight: 600;
-            color: #FFFFFF;
+            font-weight: 800;
+            color: #BEF264;
         }
         .ag-table td {
             padding: 5px 10px;
