@@ -480,7 +480,7 @@ st.markdown(
         }
 
         table.sop-grid-table thead th.left {
-            text-align: left;
+            text-align: center !important;
         }
 
         table.sop-grid-table tbody td {
@@ -489,11 +489,11 @@ st.markdown(
             padding: 6px 10px;
             border: 1px solid #39FF14 !important;
             white-space: nowrap;
-            text-align: left;
+            text-align: center !important;
         }
 
         table.sop-grid-table tbody td.num {
-            text-align: right;
+            text-align: center !important;
             font-variant-numeric: tabular-nums;
         }
 
@@ -539,6 +539,11 @@ st.markdown(
             overflow: hidden !important;
         }
 
+        [data-testid="stDataFrame"] {
+            padding: 0 12px !important;
+            box-sizing: border-box !important;
+        }
+
         /* Inverse le canvas blanc natif de st.data_editor vers un fond sombre avec texte clair contrasté */
         [data-testid="stDataFrame"] canvas {
             filter: invert(0.92) hue-rotate(180deg) contrast(1.30) brightness(1.02) !important;
@@ -556,6 +561,7 @@ st.markdown(
             font-weight: 700 !important;
             font-size: 14px !important;
             -webkit-text-fill-color: #FFFFFF !important;
+            text-align: center !important;
         }
 
         /* Icônes et barre d'outils du tableau sombre */
@@ -645,7 +651,7 @@ st.markdown(
         table.sop-table {
             width: 100%;
             border-collapse: collapse;
-            text-align: right;
+            text-align: center;
             background-color: #082425;
             color: #FFFFFF;
         }
@@ -729,7 +735,7 @@ st.markdown(
         }
         .cell-sku {
             background-color: #082425;
-            text-align: left;
+            text-align: center !important;
             color: #FFFFFF;
             border: 1px solid #39FF14;
         }
@@ -774,7 +780,7 @@ st.markdown(
         .ag-table {
             width: 100%;
             border-collapse: collapse;
-            text-align: right;
+            text-align: center;
             margin-top: 5px;
             color: #FFFFFF;
         }
@@ -1406,7 +1412,7 @@ def generer_html_fusionne(df_source, cols_annees, segments_cibles, afficher_evo=
         html.append("</tr>")
         for marque in marques:
             marq_data = seg_data[seg_data["Marque"] == marque]
-            html.append(f'<tr class="row-marque-top"><td rowspan="{1 + len(marq_data)}" class="cell-marque-side">{formater_marque_html(marque)}</td><td style="text-align:left;"></td>')
+            html.append(f'<tr class="row-marque-top"><td rowspan="{1 + len(marq_data)}" class="cell-marque-side">{formater_marque_html(marque)}</td><td style="text-align:center;"></td>')
             for annee in cols_annees:
                 html.append(f"<td>{fmt_val(marq_data[annee].sum())}</td>")
             html.append("</tr>")
@@ -1438,11 +1444,11 @@ def generer_html_agences_par_mois(df_source, agences_cibles):
             continue
         seg_total = df_seg["Volume"].sum()
         html.append(f'<details><summary>{segment} (Total : {seg_total:,.0f} hl)</summary>')
-        html.append('<table class="ag-table"><thead><tr><th style="text-align:left;">Marque / Article / Agence</th>')
+        html.append('<table class="ag-table"><thead><tr><th style="text-align:center;">Marque / Article / Agence</th>')
         for m in MOIS:
             html.append(f"<th>{m}</th>")
         html.append("<th>Total</th></tr></thead><tbody>")
-        html.append('<tr class="ag-row-total"><td style="text-align:left;">Total Segment</td>')
+        html.append('<tr class="ag-row-total"><td style="text-align:center;">Total Segment</td>')
         for m in MOIS:
             val_mois = df_seg[df_seg["Mois"] == m]["Volume"].sum()
             html.append(f"<td>{fmt_val(val_mois)}</td>")
@@ -1452,7 +1458,7 @@ def generer_html_agences_par_mois(df_source, agences_cibles):
             marq_total = df_marq["Volume"].sum()
             html.append(f'<tr><td colspan="{len(MOIS)+2}" style="padding:0;"><details><summary style="background:none;border:none;padding:5px 10px;font-weight:bold;color:#BEF264;">{marque}</summary>')
             html.append('<table class="ag-table" style="margin:0;"><tbody>')
-            html.append('<tr class="ag-row-total"><td style="text-align:left;">Total Marque</td>')
+            html.append('<tr class="ag-row-total"><td style="text-align:center;">Total Marque</td>')
             for m in MOIS:
                 val_mois = df_marq[df_marq["Mois"] == m]["Volume"].sum()
                 html.append(f"<td>{fmt_val(val_mois)}</td>")
@@ -1462,7 +1468,7 @@ def generer_html_agences_par_mois(df_source, agences_cibles):
                 for agence in df_art["Agence"].unique():
                     df_ag = df_art[df_art["Agence"] == agence]
                     art_ag_total = df_ag["Volume"].sum()
-                    html.append(f'<tr><td style="text-align:left;">{article} - {agence}</td>')
+                    html.append(f'<tr><td style="text-align:center;">{article} - {agence}</td>')
                     for m in MOIS:
                         val_m = df_ag[df_ag["Mois"] == m]["Volume"].sum()
                         html.append(f"<td>{fmt_val(val_m)}</td>")
